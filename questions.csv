@@ -1,0 +1,11 @@
+question,file,page
+What is bagging?,Unit 4 Supervised Learning-2 (1).pdf,146
+How does Naive Bayes classify data?,Unit 4 Supervised Learning-2 (1).pdf,134
+How does a decision tree choose where to split?,Unit 4 Supervised Learning-2 (1).pdf,46
+What does entropy measure?,Unit 4 Supervised Learning-2 (1).pdf,47
+What is Gini impurity?,Unit 4 Supervised Learning-2 (1).pdf,90
+How do we choose the value of K in KNN?,Unit 4 Supervised Learning-2 (1).pdf,14
+Why are kernels used in SVM?,Unit 4 Supervised Learning-2 (1).pdf,27
+How is Random Forest different from a single tree?,Unit 4 Supervised Learning-2 (1).pdf,111
+How does boosting improve weak models?,Unit 4 Supervised Learning-2 (1).pdf,147
+what is smote?,unit6.pdf,6
