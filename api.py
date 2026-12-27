@@ -12,19 +12,36 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 load_dotenv()
 
-pages = []
-for pdf in Path("data").rglob("*.pdf"):
-    pages += PyPDFLoader(str(pdf)).load()
+# Saved inside data/ so Git ignores it (it contains text from your notes)
+INDEX_FILE = Path("data/index.json")
 
-splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-unique = {}
-for chunk in splitter.split_documents(pages):
-    text = chunk.page_content.strip()
-    if len(re.sub(r"http\S+", "", text)) > 100:
-        unique[text] = chunk
+
+def build_store(embeddings):
+    pages = []
+    for pdf in Path("data").rglob("*.pdf"):
+        pages += PyPDFLoader(str(pdf)).load()
+
+    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+    unique = {}
+    for chunk in splitter.split_documents(pages):
+        text = chunk.page_content.strip()
+        if len(re.sub(r"http\S+", "", text)) > 100:
+            unique[text] = chunk
+
+    store = InMemoryVectorStore.from_documents(list(unique.values()), embeddings)
+    store.dump(str(INDEX_FILE))
+    return store
+
 
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
-store = InMemoryVectorStore.from_documents(list(unique.values()), embeddings)
+
+if INDEX_FILE.exists():
+    print("Loading saved index...")
+    store = InMemoryVectorStore.load(str(INDEX_FILE), embeddings)
+else:
+    print("Building index for the first time, please wait...")
+    store = build_store(embeddings)
+
 llm = ChatGroq(model="openai/gpt-oss-20b", temperature=0)
 
 app = FastAPI(title="InterviewIQ")
@@ -47,11 +64,6 @@ Notes:
 Question: {question}"""
 
     return {"question": question, "answer": llm.invoke(prompt).content}
-
-
-
-
-
 
 
 @app.get("/")
