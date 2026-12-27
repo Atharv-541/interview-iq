@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InterviewIQ</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; }
+  button { margin-top: 10px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+  #answer { margin-top: 20px; white-space: pre-wrap; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <h1>InterviewIQ</h1>
+  <p>Ask a question from your notes.</p>
+  <input id="question" placeholder="What is bagging?">
+  <button id="ask">Ask</button>
+  <div id="answer"></div>
+<script>
+const q = document.getElementById("question");
+const button = document.getElementById("ask");
+const answer = document.getElementById("answer");
+
+async function ask() {
+  if (!q.value.trim() || button.disabled) return;
+  button.disabled = true;
+  answer.textContent = "Searching your notes...";
+  try {
+    const res = await fetch("/ask?question=" + encodeURIComponent(q.value));
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    answer.textContent = data.answer;
+  } catch {
+    answer.textContent = "Something went wrong. Check the cmd window for the error.";
+  }
+  button.disabled = false;
+}
+
+button.onclick = ask;
+q.onkeydown = e => { if (e.key === "Enter") ask(); };
+</script>
+</body>
+</html>

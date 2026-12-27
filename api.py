@@ -3,6 +3,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_groq import ChatGroq
@@ -46,3 +47,13 @@ Notes:
 Question: {question}"""
 
     return {"question": question, "answer": llm.invoke(prompt).content}
+
+
+
+
+
+
+
+@app.get("/")
+def home():
+    return FileResponse("index.html")
