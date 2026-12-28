@@ -9,3 +9,13 @@ Why are kernels used in SVM?,Unit 4 Supervised Learning-2 (1).pdf,27
 How is Random Forest different from a single tree?,Unit 4 Supervised Learning-2 (1).pdf,111
 How does boosting improve weak models?,Unit 4 Supervised Learning-2 (1).pdf,147
 what is smote?,unit6.pdf,6
+How does min-max scaling work?,unit4.pdf,10
+What does standardization do to the mean and standard deviation?,unit4.pdf,11
+Why do tree models not need feature scaling?,unit4.pdf,7
+Which scaler should I use when the data has outliers?,unit4.pdf,32
+What problems come from having too many features?,unit5.pdf,2
+How does PCA reduce dimensions?,unit5.pdf,4
+What VIF value shows high multicollinearity?,unit5.pdf,10
+How can changing the cutoff probability help the minority class?,unit6.pdf,9
+What are the steps in the machine learning life cycle?,Unit 6 Advanced Machine Learning (1).pdf,2
+What tools help explain a model's predictions?,Unit 6 Advanced Machine Learning (1).pdf,14
