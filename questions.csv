@@ -19,3 +19,13 @@ What VIF value shows high multicollinearity?,unit5.pdf,10
 How can changing the cutoff probability help the minority class?,unit6.pdf,9
 What are the steps in the machine learning life cycle?,Unit 6 Advanced Machine Learning (1).pdf,2
 What tools help explain a model's predictions?,Unit 6 Advanced Machine Learning (1).pdf,14
+One column is in lakhs and another is out of 10. Why is that a problem?,unit4.pdf,5
+How do I stop test information from sneaking into preprocessing?,unit4.pdf,13
+My data is mostly zeros. Which scaling keeps them zero?,unit4.pdf,22
+Why does everything look equally far apart with hundreds of columns?,unit5.pdf,3
+Which reduction method uses the class labels?,unit5.pdf,5
+Which selection approach is slow because it keeps retraining the model?,unit5.pdf,7
+Why is 99 percent accuracy misleading for fraud detection?,unit6.pdf,3
+What do I lose if I throw away majority class rows?,unit6.pdf,4
+How can every test split contain both classes?,unit6.pdf,7
+Why should a person keep watching an AI system?,Unit 6 Advanced Machine Learning (1).pdf,7
