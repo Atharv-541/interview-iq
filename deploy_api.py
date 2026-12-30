@@ -43,8 +43,10 @@ def ask(question: str):
         raise HTTPException(400, "Question is too long")
 
     context = ""
+    sources = []
     for doc in store.similarity_search(question, k=3):
         context += f"[{doc.metadata['title']}]\n{doc.page_content}\n\n"
+        sources.append({"title": doc.metadata['title'], "text": doc.page_content})
 
     prompt = f"""Answer the question using only the notes below.
 Cite the section title you use.
@@ -54,9 +56,23 @@ Notes:
 {context}
 Question: {question}"""
 
-    return {"question": question, "answer": llm.invoke(prompt).content}
+    return {"question": question, "answer": llm.invoke(prompt).content, "sources": sources}
 
 
-@app.get("/")
-def home():
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+# Serve the React app if it has been built, otherwise the old page
+DIST = Path("frontend/dist")
+
+
+@app.get("/{path:path}")
+def home(path: str = ""):
+    if DIST.exists():
+        asset = (DIST / path).resolve()
+        if asset.is_file() and asset.is_relative_to(DIST.resolve()):
+            return FileResponse(asset)
+        return FileResponse(DIST / "index.html")
     return FileResponse("index.html")
