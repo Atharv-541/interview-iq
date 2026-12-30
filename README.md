@@ -21,5 +21,12 @@ pip install -r requirements.txt
 python -m uvicorn api:app
 ```
 
-Put your PDFs in a `data` folder and add `GROQ_API_KEY` to a `.env` file.
+Put your PDFs in a `data` folder and add `GROQ\\\_API\\\_KEY` to a `.env` file.
 Then open http://127.0.0.1:8000/docs
+
+
+
+
+
+\*\*Live demo:\*\* https://interview-iq-3ztg.onrender.com (uses short sample notes; may take a minute to wake)
+
