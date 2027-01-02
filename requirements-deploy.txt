@@ -4,3 +4,6 @@ fastembed
 langchain-core
 langchain-groq
 python-dotenv
+langchain-text-splitters
+pypdf
+python-multipart

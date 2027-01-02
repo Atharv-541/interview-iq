@@ -33,7 +33,7 @@ function Landing() {
     </section>
     <section className="py-10">
       <h2 className="mb-4 text-2xl font-semibold">Questions</h2>
-      {[['What notes does the live demo use?', 'Short sample notes on OOP, DBMS and machine learning.'], ['Can it be wrong?', 'Yes. Check the source shown with each answer.'], ['Where is my history kept?', 'Only in this browser.']].map(([q, a]) =>
+      {[['What notes does the live demo use?', 'Short sample notes on OOP, DBMS and machine learning, or a PDF you upload.'], ['Can it be wrong?', 'Yes. Check the source shown with each answer.'], ['Where is my history kept?', 'Only in this browser.']].map(([q, a]) =>
         <details key={q} className="border-b border-white/10 py-3"><summary className="cursor-pointer">{q}</summary><p className="pt-2 text-mute">{a}</p></details>)}
     </section>
     <footer className="py-8 text-sm text-mute">Built by Atharv Indulkar. <a className="underline" href="https://github.com/Atharv-541/interview-iq">Source on GitHub</a></footer>
@@ -65,15 +65,30 @@ function Dashboard({ turns }: { turns: Turn[] }) {
   </div>
 }
 
-function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns: React.Dispatch<React.SetStateAction<Turn[]>> }) {
+type Doc = { id: string; name: string } | null
+
+function Assistant({ turns, setTurns, doc, setDoc }: { turns: Turn[]; setTurns: React.Dispatch<React.SetStateAction<Turn[]>>; doc: Doc; setDoc: (d: Doc) => void }) {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  async function upload(file: File) {
+    setBusy(true); setError('')
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const res = await fetch('/upload', { method: 'POST', body })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail)
+      setDoc(data)
+    } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Upload failed. Try again.') }
+    setBusy(false)
+  }
   async function ask(question: string) {
     if (!question.trim() || busy) return
     setBusy(true); setError('')
     try {
-      const res = await fetch('/ask?question=' + encodeURIComponent(question))
+      const res = await fetch('/ask?' + new URLSearchParams({ question, doc_id: doc?.id ?? '' }))
+      if (res.status === 404) { setDoc(null); setError('Your PDF is no longer on the server. Upload it again.'); setBusy(false); return }
       if (!res.ok) throw new Error()
       const data = await res.json()
       setTurns(old => [...old, { question, answer: data.answer, sources: data.sources, at: new Date().toISOString() }])
@@ -83,6 +98,12 @@ function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns: React.Dispatc
   }
   return <div className="mx-auto max-w-2xl">
     <h1 className="mb-6 text-2xl font-semibold">Study assistant</h1>
+    <div className="mb-6 rounded-lg border border-dashed border-white/20 p-4 text-sm">
+      <p className="mb-2">Answering from: <strong>{doc ? doc.name : 'sample notes'}</strong>{doc && <button className="ml-3 text-sec underline" onClick={() => setDoc(null)}>Use sample notes</button>}</p>
+      <label className="block text-mute">Upload a PDF (up to 5 MB, 30 pages). Parts of it are sent to Groq, so skip private files.
+        <input type="file" accept="application/pdf" disabled={busy} className="mt-2 block" onChange={e => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = '' }} />
+      </label>
+    </div>
     {turns.length === 0 && !busy && <p className="text-mute">Try “What is encapsulation?”</p>}
     {turns.map(t => <article key={t.at} className="mb-8">
       <p className="mb-3 ml-auto w-fit rounded-xl bg-pri/20 px-4 py-2">{t.question}</p>
@@ -90,7 +111,7 @@ function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns: React.Dispatc
       {t.sources?.map((s, i) => <details key={i} className="mb-1 text-sm"><summary className="cursor-pointer text-sec">{s.title}</summary><p className="whitespace-pre-wrap py-2 text-mute">{s.text}</p></details>)}
       <button className="mt-2 text-sm text-mute hover:text-ink" onClick={() => navigator.clipboard.writeText(t.answer)}>Copy answer</button>
     </article>)}
-    {busy && <div role="status" aria-label="Searching your notes" className="mb-6 h-16 animate-pulse rounded-lg bg-card" />}
+    {busy && <div role="status" aria-label="Working" className="mb-6 h-16 animate-pulse rounded-lg bg-card" />}
     {error && <p role="alert" className="mb-3 text-red-400">{error}</p>}
     <form className="sticky bottom-0 flex gap-2 bg-bg py-3" onSubmit={e => { e.preventDefault(); ask(q) }}>
       <input value={q} onChange={e => setQ(e.target.value)} maxLength={300} aria-label="Your question" placeholder="Ask about your notes" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-card px-4" />
@@ -101,11 +122,12 @@ function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns: React.Dispatc
 
 function App() {
   const [turns, setTurns] = useState(load)
+  const [doc, setDoc] = useState<Doc>(null)
   useEffect(() => { try { localStorage.setItem('iq-history', JSON.stringify(turns.slice(-50))) } catch { /* storage unavailable */ } }, [turns])
   return <Routes>
     <Route path="/" element={<Landing />} />
     <Route path="/dashboard" element={<Shell><Dashboard turns={turns} /></Shell>} />
-    <Route path="/assistant" element={<Shell><Assistant turns={turns} setTurns={setTurns} /></Shell>} />
+    <Route path="/assistant" element={<Shell><Assistant turns={turns} setTurns={setTurns} doc={doc} setDoc={setDoc} /></Shell>} />
     <Route path="*" element={<Landing />} />
   </Routes>
 }
